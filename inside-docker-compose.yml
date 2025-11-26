@@ -1,0 +1,29 @@
+  # --- PDF Conversion Service ---
+  pdf-convert:
+    image: my-playwright-batch:latest
+    build:
+      context: ./pdfconvert
+      dockerfile: Dockerfile
+    shm_size: '1gb'
+    working_dir: /app
+    # If you built the image to run as non-root, you can override user to match host:
+    # user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    volumes:
+      - ./statements:/work/pages:ro
+      - ./pdfs:/work/pdfs
+      - ./pdfconvert/list.csv:/app/list.csv:ro
+    environment:
+      - TZ=Asia/Bangkok
+    restart: "no"
+
+  # --------------------------------------------------
+  # Protect: run once to create a stopped container that prevents prune from deleting the image
+  # Use: docker compose run --rm protect-image
+  # or: docker create --name keep-playwright my-playwright-batch:latest
+  # --------------------------------------------------
+  protect-image:
+    image: my-playwright-batch:latest
+    shm_size: '1gb'
+    working_dir: /app
+    command: [ "/bin/true" ]
+    restart: "no"

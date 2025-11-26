@@ -1,0 +1,15 @@
+services:
+  batch-convert:
+    image: my-playwright-batch:latest
+    build: .
+    shm_size: '1gb'
+    working_dir: /app
+    # If you built the image to run as non-root, you can override user to match host:
+    # user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    volumes:
+      - ./pages:/work/pages:ro
+      - ./pdfs:/work/pdfs
+      - ./list.csv:/app/list.csv:ro
+    environment:
+      - TZ=Asia/Bangkok
+    restart: "no"
